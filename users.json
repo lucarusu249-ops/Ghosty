@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1770926587473,
+    "email": "nistorcipi424@gmail.com",
+    "password": "ciprian2012345678",
+    "role": "owner",
+    "activeSession": true
+  },
+  {
+    "id": 1770926706310,
+    "email": "lucarusu249@gmail.com",
+    "password": "ciprian2012345678",
+    "role": "owner",
+    "activeSession": true
+  }
+]

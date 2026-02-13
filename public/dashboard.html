@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #1e1e2f;
+      color: white;
+      text-align: center;
+      padding-top: 80px;
+    }
+
+    .box {
+      background: #2f2f4f;
+      width: 400px;
+      margin: auto;
+      padding: 30px;
+      border-radius: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #6c5ce7;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    input {
+      padding: 10px;
+      margin-top: 10px;
+      width: 80%;
+      border-radius: 5px;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h1>Dashboard 🚀</h1>
+  <p id="email"></p>
+  <p id="role"></p>
+
+  <h3>Upgrade to VIP</h3>
+  <input type="text" id="promoCode" placeholder="Enter promo code">
+  <button onclick="upgrade()">Upgrade</button>
+
+  <br>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(135deg, #141e30, #243b55);
+      color: white;
+      text-align: center;
+      padding-top: 80px;
+    }
+
+    .box {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      width: 420px;
+      margin: auto;
+      padding: 35px;
+      border-radius: 15px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.5);
+    }
+
+    .vip-badge {
+      display: inline-block;
+      background: gold;
+      color: black;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+
+    button {
+      padding: 12px 25px;
+      border: none;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .upgrade-btn {
+      background: linear-gradient(45deg, #6c5ce7, #a29bfe);
+      box-shadow: 0 0 15px #6c5ce7;
+      transition: 0.3s;
+    }
+
+    .upgrade-btn:hover {
+      box-shadow: 0 0 25px #a29bfe;
+      transform: scale(1.05);
+    }
+
+    .logout-btn {
+      background: #e74c3c;
+    }
+
+    input {
+      padding: 12px;
+      margin-top: 15px;
+      width: 85%;
+      border-radius: 8px;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h1>Dashboard 🚀</h1>
+  <p id="email"></p>
+  <p id="role"></p>
+
+  <div id="upgradeSection">
+    <h3>Upgrade to VIP</h3>
+    <input type="text" id="promoCode" placeholder="Enter promo code">
+    <br>
+    <button class="upgrade-btn" onclick="upgrade()">Upgrade</button>
+  </div>
+
+  <br>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<script>
+const email = localStorage.getItem("userEmail");
+
+if (!email) {
+  window.location.href = "/";
+}
+
+document.getElementById("email").innerText = "Logged in as: " + email;
+
+async function checkRole() {
+  const res = await fetch("/users");
+  const users = await res.json();
+  const user = users.find(u => u.email === email);
+
+  if (user.role === "vip") {
+    document.getElementById("role").innerHTML =
+      'Status: 👑 VIP <span class="vip-badge">VIP</span>';
+    document.getElementById("upgradeSection").style.display = "none";
+  } else if (user.role === "owner") {
+    document.getElementById("role").innerHTML =
+      'Status: 👑 OWNER';
+  } else {
+    document.getElementById("role").innerText = "Status: Standard User";
+  }
+}
+
+async function upgrade() {
+  const code = document.getElementById("promoCode").value;
+
+  const res = await fetch("/upgrade", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, code })
+  });
+
+  const data = await res.json();
+  alert(data.message);
+  checkRole();
+}
+
+async function logout() {
+  await fetch("/logout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email })
+  });
+
+  localStorage.removeItem("userEmail");
+  window.location.href = "/";
+}
+
+checkRole();
+</script>
+
+</body>
+</html>

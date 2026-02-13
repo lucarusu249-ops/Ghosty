@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Owner Panel</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #111827;
+      color: white;
+      padding: 40px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border: 1px solid #444;
+      padding: 10px;
+    }
+
+    th {
+      background: gold;
+      color: black;
+    }
+  </style>
+</head>
+<body>
+
+<h1>👑 Owner Panel</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Email</th>
+      <th>Role</th>
+      <th>Active</th>
+    </tr>
+  </thead>
+  <tbody id="userTable"></tbody>
+</table>
+
+<script>
+const email = localStorage.getItem("userEmail");
+
+if (!email) {
+  window.location.href = "/";
+}
+
+async function checkOwner() {
+  const res = await fetch("/users");
+  const users = await res.json();
+  const user = users.find(u => u.email === email);
+
+  if (!user || user.role !== "owner") {
+    document.body.innerHTML = "<h2>Access Denied</h2>";
+    return;
+  }
+
+  loadUsers(users);
+}
+
+function loadUsers(users) {
+  const table = document.getElementById("userTable");
+  table.innerHTML = "";
+
+  users.forEach(user => {
+    table.innerHTML += `
+      <tr>
+        <td>${user.email}</td>
+        <td>${user.role}</td>
+        <td>${user.activeSession}</td>
+      </tr>
+    `;
+  });
+}
+
+checkOwner();
+</script>
+
+</body>
+</html>
